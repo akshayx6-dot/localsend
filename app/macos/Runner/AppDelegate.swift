@@ -35,8 +35,8 @@ class AppDelegate: FlutterAppDelegate {
         
         NSApplication.shared.servicesProvider = self
         
-        let localsendBrandColor = NSColor(red: 0, green: 0.392, blue: 0.353, alpha: 0.8) // #00645a
-        DockProgress.style = .squircle(color: localsendBrandColor)
+        let velocityBrandColor = NSColor(red: 0.2, green: 0.4, blue: 1.0, alpha: 0.8) // #3366FF
+        DockProgress.style = .squircle(color: velocityBrandColor)
         
         isLaunchedAsLoginItem = LaunchAtLogin.wasLaunchedAtLogin
         

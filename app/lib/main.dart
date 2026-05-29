@@ -73,7 +73,8 @@ class LocalSendApp extends StatelessWidget {
               debugShowCheckedModeBanner: false,
               theme: getTheme(colorMode, Brightness.light, dynamicColors),
               darkTheme: getTheme(colorMode, Brightness.dark, dynamicColors),
-              themeMode: colorMode == ColorMode.oled ? ThemeMode.dark : themeMode,
+              // Velocity ships dark-by-default. User can override later in Settings.
+              themeMode: ThemeMode.dark,
               navigatorKey: Routerino.navigatorKey,
               home: RouterinoHome(
                 builder: () => const HomePage(

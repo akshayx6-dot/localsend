@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Velocity — Visual Moodboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Instrument+Serif:wght@400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: #0b0c0f;
+    color: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 1500px; margin: 0 auto; padding: 60px 32px 120px; }
+  .header { margin-bottom: 56px; }
+  .header .eyebrow {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: #5b8fff; margin-bottom: 14px;
+  }
+  .header h1 {
+    font-size: 48px; font-weight: 700;
+    letter-spacing: -0.03em;
+    margin: 0 0 18px;
+  }
+  .header p {
+    font-size: 16px; color: #8b8d95;
+    max-width: 700px; line-height: 1.55;
+    margin: 0;
+  }
+  .group {
+    margin-bottom: 80px;
+  }
+  .group-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    font-style: italic;
+    color: #d4d6db;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding-bottom: 14px;
+    margin: 0 0 28px;
+  }
+  .group-desc {
+    font-size: 14px;
+    color: #6b6d75;
+    margin: -20px 0 28px;
+    max-width: 600px;
+    line-height: 1.5;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+  }
+  .card {
+    background: #15171c;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(91,143,255,0.4);
+  }
+  .card img {
+    width: 100%;
+    height: 360px;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .card .body { padding: 18px 20px; }
+  .card .num {
+    display: inline-block;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: #5b8fff;
+    background: rgba(91,143,255,0.1);
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .card h3 {
+    font-size: 18px; font-weight: 600;
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+  .card .takeaway {
+    font-size: 13px;
+    color: #8b8d95;
+    line-height: 1.5;
+    margin: 0 0 14px;
+  }
+  .card a {
+    color: #5b8fff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    word-break: break-all;
+  }
+  .card a:hover { text-decoration: underline; }
+  .footer {
+    margin-top: 80px;
+    padding-top: 40px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    color: #6b6d75;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .footer strong { color: #fff; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <div class="eyebrow">VELOCITY DESIGN — visual moodboard</div>
+  <h1>13 references, real shipped products, real designed UI.</h1>
+  <p>I drove Playwright through Dribbble, Behance, and the live marketing pages of premium products that nail the 2026 aesthetic. Look at each card, tell me which ones (or which specific elements) resonate, and I'll write a Nano Banana Pro prompt that targets exactly that aesthetic for Velocity.</p>
+</div>
+
+<!-- LIVE SHIPPED PRODUCTS -->
+<section class="group">
+  <h2 class="group-title">Shipped products — real apps people use</h2>
+  <p class="group-desc">These are the ones that already nail premium feel. Note typography, layout decisions, material treatment. Skip the marketing copy — look at the app screenshots and how they're framed.</p>
+  <div class="grid">
+
+    <div class="card">
+      <img src="moodboard-01-linear.png" alt="Linear">
+      <div class="body">
+        <span class="num">01 · SHIPPED</span>
+        <h3>Linear</h3>
+        <p class="takeaway">The benchmark for "every pixel was decided." Tight serif headline display, dense product screenshots framed with subtle gradients. Notice how the UI doesn't feel like a screenshot — it feels embedded into the page.</p>
+        <a href="https://linear.app" target="_blank">linear.app</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="moodboard-02-raycast.png" alt="Raycast">
+      <div class="body">
+        <span class="num">02 · SHIPPED</span>
+        <h3>Raycast</h3>
+        <p class="takeaway">Floating command palette as the entire app — the polar opposite of a sidebar+main layout. Single hero element, dramatic background, every screenshot looks like a poster. Velocity could absolutely live as one floating panel.</p>
+        <a href="https://raycast.com" target="_blank">raycast.com</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="moodboard-03-arc.png" alt="Arc browser">
+      <div class="body">
+        <span class="num">03 · SHIPPED</span>
+        <h3>Arc Browser</h3>
+        <p class="takeaway">Browser-as-design-object. Soft gradients, generous proportions, the company markets the app like fashion. The brand voice ("Welcome to the new") is editorial — they don't hide behind "productivity app" language.</p>
+        <a href="https://arc.net" target="_blank">arc.net</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="moodboard-04-halide.png" alt="Halide camera">
+      <div class="body">
+        <span class="num">04 · SHIPPED</span>
+        <h3>Halide</h3>
+        <p class="takeaway">The reference for "tool that feels like a luxury watch." Black + chrome metallic + extremely deliberate typographic hierarchy. Hardware-camera-product visual language for a software app.</p>
+        <a href="https://halide.cam" target="_blank">halide.cam</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="moodboard-05-things3.png" alt="Things 3">
+      <div class="body">
+        <span class="num">05 · SHIPPED</span>
+        <h3>Things 3</h3>
+        <p class="takeaway">The Apple Design Award reference. Restrained, paper-like, single accent color (theirs is yellow — Velocity's would be cobalt). Notice how rare borders, drop shadows, and chrome are in their screenshots. Subtraction-driven design.</p>
+        <a href="https://culturedcode.com/things/" target="_blank">culturedcode.com/things</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="moodboard-06-pixelmator.png" alt="Pixelmator Pro">
+      <div class="body">
+        <span class="num">06 · SHIPPED</span>
+        <h3>Pixelmator Pro</h3>
+        <p class="takeaway">Heavy material rendering — gradients, glass, depth — applied to a complex utility app. This is what Velocity could look like if we lean toward Material/Liquid Glass rather than restraint. More glamorous than Things, less austere than Halide.</p>
+        <a href="https://www.apple.com/pixelmator-pro/" target="_blank">apple.com/pixelmator-pro</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="moodboard-10-notion-calendar.png" alt="Notion Calendar">
+      <div class="body">
+        <span class="num">07 · SHIPPED</span>
+        <h3>Notion Calendar (ex-Cron)</h3>
+        <p class="takeaway">Modern monospace + sans hybrid type system. Crisp, neutral, scales beautifully. If you want Velocity to read "premium dev tool that respects your time" rather than "consumer app," this is the reference.</p>
+        <a href="https://www.notion.com/product/calendar" target="_blank">notion.com/product/calendar</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="moodboard-11-frame-io.png" alt="Frame.io">
+      <div class="body">
+        <span class="num">08 · SHIPPED</span>
+        <h3>Frame.io</h3>
+        <p class="takeaway">Closest direct competitor in your world — premium video-team file/review tool. Note how cinematic the hero is (actual footage, not stock UI screenshots). Velocity could lean into the same — show the FILES, not the chrome.</p>
+        <a href="https://frame.io" target="_blank">frame.io</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="moodboard-13-vercel.png" alt="Vercel">
+      <div class="body">
+        <span class="num">09 · SHIPPED</span>
+        <h3>Vercel</h3>
+        <p class="takeaway">Black + sharp helvetica + 1px borders. Velocity could absolutely live in this aesthetic if you want maximum "looks built by people who code." Borders-not-shadows, edges-not-gradients.</p>
+        <a href="https://vercel.com" target="_blank">vercel.com</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- APPLE LIQUID GLASS -->
+<section class="group">
+  <h2 class="group-title">Apple's own 2026 design language</h2>
+  <p class="group-desc">The actual material Velocity should use if we go full Liquid Glass. Apple's own marketing renders are the gold standard.</p>
+  <div class="grid">
+
+    <div class="card">
+      <img src="moodboard-07-apple-liquid-glass.png" alt="Apple Liquid Glass announcement" style="object-position: top; height: 480px;">
+      <div class="body">
+        <span class="num">10 · APPLE OFFICIAL</span>
+        <h3>Apple Liquid Glass announcement</h3>
+        <p class="takeaway">The reference. iOS 26 / macOS 26 introduced this material — translucent panels that refract content behind them, system-wide. If Velocity's hero is a glass card floating over your team's project art, this is the brief.</p>
+        <a href="https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/" target="_blank">apple.com/newsroom</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="moodboard-12-visionos-glass.png" alt="VisionOS Liquid Glass">
+      <div class="body">
+        <span class="num">11 · CONCEPT</span>
+        <h3>VisionOS Liquid Glass — Kiarash Amalivand</h3>
+        <p class="takeaway">A floating notification card rendered in real Liquid Glass material. Notice it isn't attached to a window — it just floats. This is the visionOS layout language: every panel is its own object, no chrome around it.</p>
+        <a href="https://dribbble.com/shots/26294686-VisionOS-Liquid-Glass-interactive-UI-Apple-inspired-3D-Motion" target="_blank">dribbble.com</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- DESIGNER CONCEPT WORK -->
+<section class="group">
+  <h2 class="group-title">Designer concept work — taste-setters</h2>
+  <p class="group-desc">Individual designers whose work defines what "premium 2026 UI" looks like before it's shipped anywhere.</p>
+  <div class="grid">
+
+    <div class="card">
+      <img src="moodboard-09-vision-pro-30days.png" alt="Vision Pro 30 days">
+      <div class="body">
+        <span class="num">12 · CONCEPT</span>
+        <h3>30 Days Vision Pro — Philip Trautmann</h3>
+        <p class="takeaway">The strongest single body of spatial-UI work I found. Floating panels, glass material, asymmetric compositions. Each shot in this gallery rejects the sidebar+main layout. Worth opening and scrolling all the way through.</p>
+        <a href="https://www.behance.net/gallery/209209221/30-Days-UIUX-Challenge-for-Apple-Vision-Pro" target="_blank">behance.net</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <img src="moodboard-14-rauno.png" alt="Rauno Freiberg">
+      <div class="body">
+        <span class="num">13 · DESIGNER</span>
+        <h3>Rauno Freiberg — typography</h3>
+        <p class="takeaway">His personal site's intro page — large neue grotesk type with editorial spacing. The kind of headline treatment that could open Velocity's transfer screen with "287 MB/s" sized as a poster. Browse the rest of his site for micro-interaction reference too.</p>
+        <a href="https://rauno.me" target="_blank">rauno.me</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOW TO REACT -->
+<div class="footer">
+  <p><strong>How to use this moodboard:</strong> open each card image at full size (right-click → Open Image in New Tab), look for 5-10 seconds, ask yourself: <em>"would I want Velocity to feel like this?"</em></p>
+  <p>When you're done, tell me <strong>2-3 cards you want Velocity to feel like</strong> — or even better, <strong>specific elements</strong>: "the typography from #04 Halide, the floating-panel composition from #02 Raycast, the material treatment from #11 VisionOS Glass." Specificity unlocks the right Nano Banana Pro prompt.</p>
+  <p>If none of these are it, tell me <em>why</em> — and we keep curating.</p>
+</div>
+
+</div>
+</body>
+</html>

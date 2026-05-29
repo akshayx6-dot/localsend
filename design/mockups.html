@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Velocity — Three Design Directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Instrument+Serif:wght@400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0c0d10;
+    color: #fff;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  .container { max-width: 1500px; margin: 0 auto; padding: 80px 40px 120px; }
+  .header { text-align: center; margin-bottom: 80px; }
+  .header h1 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    margin: 0 0 16px;
+  }
+  .header p {
+    font-size: 19px;
+    color: #8b8d95;
+    margin: 0;
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.5;
+  }
+  .direction {
+    margin-bottom: 100px;
+    padding: 60px 0;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .direction-header { margin-bottom: 48px; max-width: 800px; }
+  .direction-label {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #6366f1;
+    background: rgba(99,102,241,0.12);
+    padding: 6px 12px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+  }
+  .direction-title {
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin: 0 0 12px;
+  }
+  .direction-desc {
+    font-size: 16px;
+    color: #8b8d95;
+    line-height: 1.55;
+    margin: 0;
+  }
+  .screens {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .screen-caption {
+    font-size: 13px;
+    color: #6b6d75;
+    text-align: center;
+    margin-top: 14px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* macOS window chrome (used by all directions) */
+  .win {
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow:
+      0 50px 100px -20px rgba(0,0,0,0.6),
+      0 30px 60px -30px rgba(0,0,0,0.5),
+      0 0 0 1px rgba(255,255,255,0.06);
+    position: relative;
+  }
+  .win-chrome {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 16px;
+    position: relative;
+    z-index: 2;
+  }
+  .traffic { width: 12px; height: 12px; border-radius: 50%; }
+  .traffic.red { background: #ff5f57; }
+  .traffic.yellow { background: #febc2e; }
+  .traffic.green { background: #28c840; }
+  .win-title {
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    text-align: center;
+    line-height: 38px;
+    font-size: 13px;
+    font-weight: 500;
+    pointer-events: none;
+  }
+
+  /* === DIRECTION 1: LIQUID GLASS === */
+  .d1 .win { border-radius: 20px; }
+  .d1 .win-chrome {
+    background: linear-gradient(180deg, rgba(255,255,255,0.7), rgba(255,255,255,0.5));
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+  .d1 .win-title { color: #1c1c1e; }
+  .d1 .win-body {
+    background:
+      radial-gradient(ellipse at 80% -10%, rgba(51,102,255,0.18), transparent 50%),
+      radial-gradient(ellipse at -20% 110%, rgba(99,102,241,0.12), transparent 50%),
+      linear-gradient(180deg, #f6f6f9 0%, #ecedf2 100%);
+    color: #1c1c1e;
+    height: 540px;
+    padding: 0;
+    display: flex;
+  }
+  .d1 .sidebar {
+    width: 230px;
+    padding: 18px 14px;
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border-right: 1px solid rgba(0,0,0,0.05);
+  }
+  .d1 .sidebar-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #8e8e93;
+    padding: 4px 10px 10px;
+  }
+  .d1 .device {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .d1 .device.active { background: rgba(51,102,255,0.12); }
+  .d1 .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+    color: white;
+  }
+  .d1 .device-name { font-size: 13px; font-weight: 500; color: #1c1c1e; }
+  .d1 .device-status {
+    font-size: 11px; color: #8e8e93; margin-top: 1px;
+  }
+  .d1 .device-online::after {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: #34c759; margin-left: auto;
+  }
+  .d1 .main {
+    flex: 1; padding: 36px 40px;
+    display: flex; flex-direction: column;
+  }
+  .d1 .hero-eyebrow {
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    color: #3366FF;
+  }
+  .d1 .hero-title {
+    font-size: 28px; font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 8px 0 28px;
+  }
+  .d1 .drop-card {
+    flex: 1;
+    border-radius: 22px;
+    background: rgba(255,255,255,0.7);
+    border: 1.5px dashed rgba(51,102,255,0.35);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    box-shadow: 0 6px 20px -10px rgba(51,102,255,0.15);
+  }
+  .d1 .drop-bolt {
+    width: 64px; height: 64px;
+    opacity: 0.18;
+    margin-bottom: 14px;
+  }
+  .d1 .drop-text {
+    font-size: 18px; font-weight: 600;
+    color: #1c1c1e;
+  }
+  .d1 .drop-sub {
+    font-size: 13px; color: #8e8e93; margin-top: 4px;
+  }
+  .d1 .footer {
+    margin-top: 18px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: #8e8e93;
+  }
+  .d1 .footer-dot { width: 6px; height: 6px; border-radius: 50%; background: #34c759; }
+
+  /* D1 Transfer */
+  .d1-transfer .main { padding: 28px 32px; }
+  .d1 .transfer-card {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
+    border: 1px solid rgba(255,255,255,0.6);
+    border-radius: 22px;
+    padding: 26px;
+    box-shadow: 0 20px 40px -20px rgba(51,102,255,0.2);
+  }
+  .d1 .transfer-file {
+    font-size: 14px; font-weight: 600;
+    color: #1c1c1e;
+  }
+  .d1 .transfer-meta {
+    font-size: 12px; color: #8e8e93; margin-top: 3px;
+  }
+  .d1 .speed-row {
+    display: flex; align-items: baseline; gap: 8px;
+    margin: 18px 0 6px;
+  }
+  .d1 .speed-num {
+    font-size: 60px; font-weight: 700;
+    letter-spacing: -0.04em;
+    color: #3366FF;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .d1 .speed-unit {
+    font-size: 17px; font-weight: 500;
+    color: #6e6e73;
+  }
+  .d1 .eta-row {
+    display: flex; justify-content: space-between;
+    font-size: 12px; color: #8e8e93;
+    margin-bottom: 18px;
+  }
+  .d1 .stream-bars {
+    display: flex; flex-direction: column; gap: 7px;
+    margin-bottom: 22px;
+  }
+  .d1 .stream {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px; color: #6e6e73;
+  }
+  .d1 .stream-track {
+    flex: 1; height: 5px; border-radius: 3px;
+    background: rgba(51,102,255,0.1); overflow: hidden;
+    position: relative;
+  }
+  .d1 .stream-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3366FF, #5b8fff);
+    border-radius: 3px;
+    box-shadow: 0 0 8px rgba(51,102,255,0.4);
+  }
+  .d1 .stream-pct { width: 32px; text-align: right; font-variant-numeric: tabular-nums; }
+  .d1 .cancel-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 10px;
+    background: rgba(0,0,0,0.05);
+    font-size: 13px; font-weight: 500;
+    color: #1c1c1e; cursor: pointer;
+    border: none;
+  }
+  .d1-transfer .main { justify-content: center; }
+
+  /* D1 Receive */
+  .d1-receive .main {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .d1 .receive-orb {
+    width: 200px; height: 200px;
+    position: relative;
+    margin-bottom: 28px;
+  }
+  .d1 .receive-orb::before {
+    content: ''; position: absolute; inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(51,102,255,0.25), transparent 65%);
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+  .d1 .receive-orb::after {
+    content: ''; position: absolute; inset: 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(51,102,255,0.5), transparent 60%);
+  }
+  .d1 .receive-orb svg {
+    position: absolute; inset: 40px;
+    width: 120px; height: 120px;
+    z-index: 2;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.06); opacity: 1; }
+  }
+  .d1 .receive-title {
+    font-size: 22px; font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0 0 6px;
+  }
+  .d1 .receive-sub {
+    font-size: 14px; color: #6e6e73;
+  }
+
+  /* === DIRECTION 2: PRO TOOL === */
+  .d2 .win { border-radius: 12px; }
+  .d2 .win-chrome {
+    background: #141518;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding: 11px 14px;
+  }
+  .d2 .win-title { color: #6b6d75; font-size: 12px; line-height: 36px; }
+  .d2 .win-body {
+    background: #0a0b0e;
+    color: #e8e9ed;
+    height: 500px;
+    display: flex; flex-direction: column;
+  }
+  .d2 .topbar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .d2 .search {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #5b5e66;
+  }
+  .d2 .kbd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #5b5e66;
+    background: rgba(255,255,255,0.04);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .d2 .list {
+    flex: 1;
+    overflow: hidden;
+    padding: 6px 8px;
+  }
+  .d2 .list-header {
+    display: grid;
+    grid-template-columns: 1fr 80px 60px;
+    padding: 6px 12px;
+    font-size: 10px;
+    color: #5b5e66;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 600;
+  }
+  .d2 .row {
+    display: grid;
+    grid-template-columns: 1fr 80px 60px;
+    align-items: center;
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .d2 .row:hover { background: rgba(255,255,255,0.04); }
+  .d2 .row.selected { background: rgba(51,102,255,0.12); }
+  .d2 .row-name {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .d2 .row-avatar {
+    width: 22px; height: 22px; border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600; color: white;
+  }
+  .d2 .row-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: #5b5e66;
+  }
+  .d2 .status-dot {
+    display: inline-block; width: 5px; height: 5px;
+    border-radius: 50%;
+    background: #34c759;
+    margin-right: 5px;
+  }
+  .d2 .status-online { color: #34c759; }
+  .d2 .status-away { color: #f59e0b; }
+  .d2 .status-off { color: #5b5e66; }
+  .d2 .status-off .status-dot { background: #5b5e66; }
+  .d2 .status-away .status-dot { background: #f59e0b; }
+  .d2 .footer-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 18px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    background: #0c0d10;
+  }
+  .d2 .footer-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #5b5e66;
+  }
+  .d2 .footer-status b { color: #34c759; font-weight: 500; }
+  .d2 .cta {
+    background: #3366FF;
+    color: white;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex; align-items: center; gap: 8px;
+    border: none;
+    box-shadow: 0 0 0 1px rgba(51,102,255,0.4), 0 1px 0 rgba(255,255,255,0.1) inset;
+    cursor: pointer;
+  }
+
+  /* D2 Transfer */
+  .d2 .transfer-content { padding: 22px 24px; flex: 1; display: flex; flex-direction: column; }
+  .d2 .trans-meta-row {
+    display: flex; justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #5b5e66;
+    margin-bottom: 6px;
+  }
+  .d2 .trans-filename {
+    font-size: 13px; font-weight: 500;
+    color: #e8e9ed;
+    margin-bottom: 18px;
+  }
+  .d2 .big-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 64px;
+    font-weight: 500;
+    color: #3366FF;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .d2 .big-unit {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: #5b5e66;
+    margin-bottom: 24px;
+  }
+  .d2 .streams-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+  .d2 .stream-row {
+    display: grid;
+    grid-template-columns: 32px 1fr 60px 80px;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #8b8d95;
+  }
+  .d2 .stream-label { color: #5b5e66; }
+  .d2 .stream-bar-track {
+    height: 4px; background: rgba(255,255,255,0.06);
+    border-radius: 2px; overflow: hidden;
+  }
+  .d2 .stream-bar-fill {
+    height: 100%; background: #3366FF;
+    border-radius: 2px;
+  }
+  .d2 .stream-pct { text-align: right; color: #e8e9ed; }
+  .d2 .stream-size { text-align: right; color: #5b5e66; }
+  .d2 .trans-actions {
+    display: flex; gap: 8px; margin-top: auto;
+  }
+  .d2 .btn-ghost {
+    padding: 7px 14px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    color: #e8e9ed;
+    font-size: 12px; font-weight: 500;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* D2 Receive */
+  .d2 .receive-body {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 40px;
+  }
+  .d2 .bolt-mini {
+    width: 56px; height: 56px;
+    color: #3366FF;
+    opacity: 0.85;
+    margin-bottom: 18px;
+  }
+  .d2 .recv-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: #e8e9ed;
+    margin-bottom: 8px;
+  }
+  .d2 .recv-pulse {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #5b5e66;
+    margin-bottom: 30px;
+  }
+  .d2 .recv-pulse-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #3366FF;
+    box-shadow: 0 0 0 4px rgba(51,102,255,0.2);
+    animation: pulse2 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse2 {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(51,102,255,0.45); }
+    50% { box-shadow: 0 0 0 10px rgba(51,102,255,0); }
+  }
+
+  /* === DIRECTION 3: EDITORIAL STUDIO === */
+  .d3 .win { border-radius: 22px; }
+  .d3 .win-chrome {
+    background: rgba(8,12,28,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 13px 16px;
+  }
+  .d3 .win-title { color: rgba(255,255,255,0.5); font-size: 12px; line-height: 38px; }
+  .d3 .win-body {
+    background:
+      radial-gradient(ellipse at 85% -10%, rgba(51,102,255,0.35), transparent 50%),
+      radial-gradient(ellipse at -20% 120%, rgba(99,102,241,0.2), transparent 50%),
+      linear-gradient(180deg, #050810 0%, #0a1228 40%, #0a1330 100%);
+    color: #fff;
+    height: 580px;
+    padding: 36px 44px;
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+  .d3 .editor-eyebrow {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 0.04em;
+    margin-bottom: 10px;
+  }
+  .d3 .editor-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 56px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin: 0 0 28px;
+  }
+  .d3 .editor-title .accent { color: #6b94ff; font-style: italic; }
+  .d3 .grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    flex: 1;
+    margin-bottom: 20px;
+  }
+  .d3 .person-card {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 18px 14px;
+    display: flex; flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .d3 .person-card.active {
+    background: rgba(51,102,255,0.15);
+    border-color: rgba(51,102,255,0.4);
+    box-shadow: 0 4px 20px -8px rgba(51,102,255,0.3);
+  }
+  .d3 .person-avatar {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: white;
+    margin-bottom: 12px;
+  }
+  .d3 .person-name {
+    font-size: 14px; font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .d3 .person-role {
+    font-size: 11px; color: rgba(255,255,255,0.45);
+    margin-bottom: auto;
+  }
+  .d3 .person-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: #34c759;
+    margin-top: 12px;
+  }
+  .d3 .editor-footer {
+    display: flex; justify-content: space-between;
+    align-items: center;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .d3 .editor-footer-left {
+    font-family: 'Instrument Serif', serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+    font-style: italic;
+  }
+  .d3 .editor-drop-pill {
+    background: #3366FF;
+    color: white;
+    padding: 10px 22px;
+    border-radius: 999px;
+    font-size: 13px; font-weight: 600;
+    letter-spacing: 0.02em;
+    box-shadow:
+      0 8px 30px -8px rgba(51,102,255,0.5),
+      0 1px 0 rgba(255,255,255,0.15) inset;
+  }
+
+  /* D3 Transfer */
+  .d3-transfer .win-body { padding: 50px 60px; justify-content: center; align-items: center; }
+  .d3 .trans-sub {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.02em;
+    margin-bottom: 6px;
+  }
+  .d3 .trans-filename-large {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    margin-bottom: 28px;
+    color: rgba(255,255,255,0.95);
+  }
+  .d3 .mega-num {
+    font-size: 144px;
+    font-weight: 700;
+    color: white;
+    background: linear-gradient(180deg, #6b94ff, #3366FF);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.06em;
+    line-height: 0.95;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .d3 .mega-unit {
+    text-align: center;
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 18px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 6px;
+    margin-bottom: 36px;
+  }
+  .d3 .wave-streams {
+    width: 100%;
+    height: 60px;
+    margin-bottom: 28px;
+  }
+  .d3 .editorial-meta {
+    display: flex; gap: 28px;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Instrument Serif', serif;
+    color: rgba(255,255,255,0.55);
+  }
+  .d3 .editorial-meta-item {
+    font-size: 13px;
+    font-style: italic;
+    letter-spacing: 0.04em;
+  }
+  .d3 .editorial-meta-num {
+    color: white;
+    font-style: normal;
+    font-size: 16px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    margin-left: 6px;
+  }
+
+  /* D3 Receive */
+  .d3-receive .win-body { align-items: center; justify-content: center; padding: 0; }
+  .d3 .receive-hero {
+    text-align: center;
+  }
+  .d3 .receive-bolt-wrap {
+    width: 180px; height: 180px;
+    margin: 0 auto 32px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .d3 .receive-bolt-wrap::before {
+    content: '';
+    position: absolute; inset: -20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(51,102,255,0.35), transparent 60%);
+    filter: blur(20px);
+    animation: pulse 3s ease-in-out infinite;
+  }
+  .d3 .receive-bolt-wrap svg { width: 100px; height: 130px; z-index: 2; }
+  .d3 .receive-word {
+    font-family: 'Instrument Serif', serif;
+    font-size: 48px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+  }
+  .d3 .receive-word .accent { color: #6b94ff; font-style: italic; }
+  .d3 .receive-caption {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.5);
+    font-weight: 500;
+  }
+  .d3 .receive-caption b { color: white; font-weight: 600; }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <h1>Velocity</h1>
+    <p>Three design directions. Same app, same brand, three different bets on what 2026 should feel like.</p>
+  </div>
+
+  <!-- =================== DIRECTION 1 =================== -->
+  <section class="direction d1">
+    <div class="direction-header">
+      <span class="direction-label" style="background:rgba(51,102,255,0.12); color:#3366FF;">Direction 01</span>
+      <h2 class="direction-title">Liquid Glass</h2>
+      <p class="direction-desc">Apple iOS-26 / visionOS aesthetic. Bright translucent panels, soft cobalt halos through frosted surfaces, generous spacing, large rounded corners. Reads as premium consumer hardware — the AirDrop your team always wished it had. Light-mode primary; dark variant possible.</p>
+    </div>
+
+    <div class="screens">
+
+      <!-- D1 — HOME -->
+      <div>
+        <div class="win">
+          <div class="win-chrome">
+            <div class="traffic red"></div>
+            <div class="traffic yellow"></div>
+            <div class="traffic green"></div>
+            <div class="win-title">Velocity</div>
+          </div>
+          <div class="win-body">
+            <div class="sidebar">
+              <div class="sidebar-title">Team</div>
+              <div class="device active">
+                <div class="avatar" style="background:linear-gradient(135deg,#ec4899,#f43f5e)">PD</div>
+                <div style="flex:1">
+                  <div class="device-name">Priya Desai</div>
+                  <div class="device-status">MacBook Pro</div>
+                </div>
+                <span class="device-online"></span>
+              </div>
+              <div class="device">
+                <div class="avatar" style="background:linear-gradient(135deg,#10b981,#059669)">KS</div>
+                <div style="flex:1">
+                  <div class="device-name">Karan Shah</div>
+                  <div class="device-status">iMac</div>
+                </div>
+                <span class="device-online"></span>
+              </div>
+              <div class="device">
+                <div class="avatar" style="background:linear-gradient(135deg,#f59e0b,#d97706)">AS</div>
+                <div style="flex:1">
+                  <div class="device-name">Ananya Sengupta</div>
+                  <div class="device-status">MacBook Air</div>
+                </div>
+                <span class="device-online"></span>
+              </div>
+              <div class="device">
+                <div class="avatar" style="background:linear-gradient(135deg,#6366f1,#4f46e5)">RM</div>
+                <div style="flex:1">
+                  <div class="device-name">Rohan Mehta</div>
+                  <div class="device-status">iPhone 17 Pro</div>
+                </div>
+                <span class="device-online"></span>
+              </div>
+              <div class="device">
+                <div class="avatar" style="background:linear-gradient(135deg,#06b6d4,#0891b2)">MK</div>
+                <div style="flex:1">
+                  <div class="device-name">Maya Kapoor</div>
+                  <div class="device-status">Mac Studio</div>
+                </div>
+              </div>
+              <div class="device">
+                <div class="avatar" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)">VS</div>
+                <div style="flex:1">
+                  <div class="device-name">Vikram Singh</div>
+                  <div class="device-status">iPad Pro</div>
+                </div>
+              </div>
+            </div>
+            <div class="main">
+              <div class="hero-eyebrow">Sending to</div>
+              <div class="hero-title">Priya Desai</div>
+              <div class="drop-card">
+                <svg class="drop-bolt" viewBox="0 0 24 24" fill="none">
+                  <path d="M13 2L4 14h7v8l9-12h-7V2z" fill="#3366FF"/>
+                </svg>
+                <div class="drop-text">Drop files to send</div>
+                <div class="drop-sub">or click anywhere to browse</div>
+              </div>
+              <div class="footer">
+                <span class="footer-dot"></span>
+                <span>6 devices on local network · Discoverable as Akshay's MacBook Pro</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-caption">Home</div>
+      </div>
+
+      <!-- D1 — TRANSFER -->
+      <div class="d1-transfer">
+        <div class="win">
+          <div class="win-chrome">
+            <div class="traffic red"></div>
+            <div class="traffic yellow"></div>
+            <div class="traffic green"></div>
+            <div class="win-title">Velocity</div>
+          </div>
+          <div class="win-body">
+            <div class="sidebar">
+              <div class="sidebar-title">Active transfers</div>
+              <div class="device active">
+                <div class="avatar" style="background:linear-gradient(135deg,#ec4899,#f43f5e)">PD</div>
+                <div style="flex:1">
+                  <div class="device-name">Priya Desai</div>
+                  <div class="device-status" style="color:#3366FF">Sending · 287 MB/s</div>
+                </div>
+              </div>
+              <div style="height:1px; background:rgba(0,0,0,0.06); margin:14px 4px"></div>
+              <div class="sidebar-title">Team</div>
+              <div class="device">
+                <div class="avatar" style="background:linear-gradient(135deg,#10b981,#059669)">KS</div>
+                <div style="flex:1">
+                  <div class="device-name">Karan Shah</div>
+                  <div class="device-status">iMac</div>
+                </div>
+                <span class="device-online"></span>
+              </div>
+              <div class="device">
+                <div class="avatar" style="background:linear-gradient(135deg,#f59e0b,#d97706)">AS</div>
+                <div style="flex:1">
+                  <div class="device-name">Ananya Sengupta</div>
+                  <div class="device-status">MacBook Air</div>
+                </div>
+                <span class="device-online"></span>
+              </div>
+              <div class="device">
+                <div class="avatar" style="background:linear-gradient(135deg,#6366f1,#4f46e5)">RM</div>
+                <div style="flex:1">
+                  <div class="device-name">Rohan Mehta</div>
+                  <div class="device-status">iPhone 17 Pro</div>
+                </div>
+                <span class="device-online"></span>
+              </div>
+            </div>
+            <div class="main" style="padding-top:40px;">
+              <div class="transfer-card">
+                <div class="transfer-file">Mumbai_Studio_BTS_Day2.mp4</div>
+                <div class="transfer-meta">to Priya Desai · 47.2 GB · 4 parallel streams</div>
+
+                <div class="speed-row">
+                  <div class="speed-num">287</div>
+                  <div class="speed-unit">MB/s</div>
+                </div>
+                <div class="eta-row">
+                  <span>32.8 GB transferred · 14.4 GB remaining</span>
+                  <span style="font-weight:500; color:#1c1c1e">2m 41s</span>
+                </div>
+
+                <div class="stream-bars">
+                  <div class="stream">
+                    <span style="width:24px; font-size:10px; color:#8e8e93;">S1</span>
+                    <div class="stream-track"><div class="stream-fill" style="width:72%"></div></div>
+                    <span class="stream-pct">72%</span>
+                  </div>
+                  <div class="stream">
+                    <span style="width:24px; font-size:10px; color:#8e8e93;">S2</span>
+                    <div class="stream-track"><div class="stream-fill" style="width:68%"></div></div>
+                    <span class="stream-pct">68%</span>
+                  </div>
+                  <div class="stream">
+                    <span style="width:24px; font-size:10px; color:#8e8e93;">S3</span>
+                    <div class="stream-track"><div class="stream-fill" style="width:71%"></div></div>
+                    <span class="stream-pct">71%</span>
+                  </div>
+                  <div class="stream">
+                    <span style="width:24px; font-size:10px; color:#8e8e93;">S4</span>
+                    <div class="stream-track"><div class="stream-fill" style="width:65%"></div></div>
+                    <span class="stream-pct">65%</span>
+                  </div>
+                </div>
+
+                <button class="cancel-btn">Cancel transfer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-caption">Transfer · in progress</div>
+      </div>
+
+      <!-- D1 — RECEIVE -->
+      <div class="d1-receive">
+        <div class="win">
+          <div class="win-chrome">
+            <div class="traffic red"></div>
+            <div class="traffic yellow"></div>
+            <div class="traffic green"></div>
+            <div class="win-title">Velocity</div>
+          </div>
+          <div class="win-body">
+            <div class="main" style="padding-top:60px;">
+              <div class="receive-orb">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M13 2L4 14h7v8l9-12h-7V2z" fill="white" stroke="rgba(51,102,255,0.4)" stroke-width="0.5"/>
+                </svg>
+              </div>
+              <div class="receive-title">Discoverable as Akshay's MacBook Pro</div>
+              <div class="receive-sub">Waiting for incoming files · Local network · 192.168.1.42</div>
+
+              <div style="margin-top:36px; display:flex; gap:8px;">
+                <button class="cancel-btn" style="background:rgba(51,102,255,0.1); color:#3366FF;">Settings</button>
+                <button class="cancel-btn">Hide on network</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-caption">Receive · idle</div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- =================== DIRECTION 2 =================== -->
+  <section class="direction d2">
+    <div class="direction-header">
+      <span class="direction-label" style="background:rgba(99,102,241,0.12); color:#a5b4fc;">Direction 02</span>
+      <h2 class="direction-title">Pro Tool</h2>
+      <p class="direction-desc">Linear / Raycast / Vercel dashboard aesthetic. Near-black backgrounds, tight type, JetBrains Mono for everything numeric, no glass effects. Single hot cobalt accent. Dense, keyboard-first, looks like a tool built by people who ship code. The "I'd use this every day" choice.</p>
+    </div>
+
+    <div class="screens">
+
+      <!-- D2 — HOME -->
+      <div>
+        <div class="win">
+          <div class="win-chrome">
+            <div class="traffic red"></div>
+            <div class="traffic yellow"></div>
+            <div class="traffic green"></div>
+            <div class="win-title">velocity</div>
+          </div>
+          <div class="win-body">
+            <div class="topbar">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5b5e66" stroke-width="2">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="m20 20-3.5-3.5"/>
+              </svg>
+              <div class="search">Search devices, recent files...</div>
+              <div class="kbd">⌘K</div>
+            </div>
+            <div class="list">
+              <div class="list-header">
+                <div>Device</div>
+                <div style="text-align:right">Type</div>
+                <div style="text-align:right">Status</div>
+              </div>
+              <div class="row selected">
+                <div class="row-name">
+                  <div class="row-avatar" style="background:#ec4899">PD</div>
+                  <span>priya-mbp.local</span>
+                </div>
+                <div class="row-meta" style="text-align:right">macOS</div>
+                <div class="row-meta status-online" style="text-align:right">
+                  <span class="status-dot"></span>online
+                </div>
+              </div>
+              <div class="row">
+                <div class="row-name">
+                  <div class="row-avatar" style="background:#10b981">KS</div>
+                  <span>karan-imac.local</span>
+                </div>
+                <div class="row-meta" style="text-align:right">macOS</div>
+                <div class="row-meta status-online" style="text-align:right">
+                  <span class="status-dot"></span>online
+                </div>
+              </div>
+              <div class="row">
+                <div class="row-name">
+                  <div class="row-avatar" style="background:#f59e0b">AS</div>
+                  <span>ananya-air.local</span>
+                </div>
+                <div class="row-meta" style="text-align:right">macOS</div>
+                <div class="row-meta status-online" style="text-align:right">
+                  <span class="status-dot"></span>online
+                </div>
+              </div>
+              <div class="row">
+                <div class="row-name">
+                  <div class="row-avatar" style="background:#6366f1">RM</div>
+                  <span>rohan-iphone.local</span>
+                </div>
+                <div class="row-meta" style="text-align:right">iOS</div>
+                <div class="row-meta status-away" style="text-align:right">
+                  <span class="status-dot"></span>away
+                </div>
+              </div>
+              <div class="row">
+                <div class="row-name">
+                  <div class="row-avatar" style="background:#06b6d4">MK</div>
+                  <span>maya-studio.local</span>
+                </div>
+                <div class="row-meta" style="text-align:right">macOS</div>
+                <div class="row-meta status-off" style="text-align:right">
+                  <span class="status-dot"></span>offline
+                </div>
+              </div>
+              <div class="row">
+                <div class="row-name">
+                  <div class="row-avatar" style="background:#8b5cf6">VS</div>
+                  <span>vikram-ipad.local</span>
+                </div>
+                <div class="row-meta" style="text-align:right">iPadOS</div>
+                <div class="row-meta status-off" style="text-align:right">
+                  <span class="status-dot"></span>offline
+                </div>
+              </div>
+            </div>
+            <div class="footer-bar">
+              <div class="footer-status"><b>● connected</b> · 192.168.1.42 · 6 peers</div>
+              <button class="cta">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+                Send Files
+                <span style="background:rgba(255,255,255,0.18); padding:1px 5px; border-radius:3px; font-size:10px; margin-left:4px;">⌘N</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="screen-caption">Home</div>
+      </div>
+
+      <!-- D2 — TRANSFER -->
+      <div>
+        <div class="win">
+          <div class="win-chrome">
+            <div class="traffic red"></div>
+            <div class="traffic yellow"></div>
+            <div class="traffic green"></div>
+            <div class="win-title">velocity · sending</div>
+          </div>
+          <div class="win-body">
+            <div class="transfer-content">
+              <div class="trans-meta-row">
+                <span>→ priya-mbp.local</span>
+                <span>4 streams · BLAKE3</span>
+              </div>
+              <div class="trans-filename">Mumbai_Studio_BTS_Day2.mp4</div>
+
+              <div class="big-num">287.3</div>
+              <div class="big-unit">MB/s · 47.2 GB total · 32.8 GB sent</div>
+
+              <div class="streams-list">
+                <div class="stream-row">
+                  <span class="stream-label">S1</span>
+                  <div class="stream-bar-track"><div class="stream-bar-fill" style="width:72%"></div></div>
+                  <span class="stream-pct">72.4%</span>
+                  <span class="stream-size">8.6 GB</span>
+                </div>
+                <div class="stream-row">
+                  <span class="stream-label">S2</span>
+                  <div class="stream-bar-track"><div class="stream-bar-fill" style="width:68%"></div></div>
+                  <span class="stream-pct">68.1%</span>
+                  <span class="stream-size">8.1 GB</span>
+                </div>
+                <div class="stream-row">
+                  <span class="stream-label">S3</span>
+                  <div class="stream-bar-track"><div class="stream-bar-fill" style="width:71%"></div></div>
+                  <span class="stream-pct">70.9%</span>
+                  <span class="stream-size">8.4 GB</span>
+                </div>
+                <div class="stream-row">
+                  <span class="stream-label">S4</span>
+                  <div class="stream-bar-track"><div class="stream-bar-fill" style="width:65%"></div></div>
+                  <span class="stream-pct">65.3%</span>
+                  <span class="stream-size">7.8 GB</span>
+                </div>
+              </div>
+
+              <div class="trans-meta-row" style="margin-top:auto; margin-bottom: 12px;">
+                <span>eta 2m 41s</span>
+                <span>peer rtt 1.4ms · cipher: chacha20-poly1305</span>
+              </div>
+              <div class="trans-actions">
+                <button class="btn-ghost">Pause</button>
+                <button class="btn-ghost" style="background:rgba(239,68,68,0.1); border-color:rgba(239,68,68,0.2); color:#fca5a5;">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-caption">Transfer · in progress</div>
+      </div>
+
+      <!-- D2 — RECEIVE -->
+      <div>
+        <div class="win">
+          <div class="win-chrome">
+            <div class="traffic red"></div>
+            <div class="traffic yellow"></div>
+            <div class="traffic green"></div>
+            <div class="win-title">velocity · receiving</div>
+          </div>
+          <div class="win-body">
+            <div class="topbar">
+              <div class="search" style="font-family:'JetBrains Mono', monospace;">akshay-mbp.local · port 53317</div>
+              <div class="kbd">⌘,</div>
+            </div>
+            <div class="receive-body">
+              <svg class="bolt-mini" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M13 2L4 14h7v8l9-12h-7V2z"/>
+              </svg>
+              <div class="recv-title">Awaiting incoming files</div>
+              <div class="recv-pulse">
+                <span class="recv-pulse-dot"></span>
+                <span>broadcasting on 192.168.1.42</span>
+              </div>
+
+              <div style="font-family:'JetBrains Mono', monospace; font-size:11px; color:#5b5e66; text-align:center; line-height:1.6">
+                $ velocity --listen<br>
+                <span style="color:#34c759">●</span> visible to 5 peers<br>
+                <span style="color:#5b5e66">○</span> last received: 14 min ago
+              </div>
+
+              <div style="margin-top:32px;">
+                <button class="btn-ghost">⌘L &nbsp;Lock & hide</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-caption">Receive · idle</div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- =================== DIRECTION 3 =================== -->
+  <section class="direction d3">
+    <div class="direction-header">
+      <span class="direction-label" style="background:rgba(107,148,255,0.15); color:#9bb5ff;">Direction 03</span>
+      <h2 class="direction-title">Editorial Studio</h2>
+      <p class="direction-desc">Magazine spread meets dark-mode app. Deep navy gradients, hero-scale display typography mixing serif italic with sans, generous spacing, the transfer screen treats throughput as the main visual moment. Reads as a designed product, not a utility. The "I'd put this in a brand video" choice.</p>
+    </div>
+
+    <div class="screens">
+
+      <!-- D3 — HOME -->
+      <div>
+        <div class="win">
+          <div class="win-chrome">
+            <div class="traffic red"></div>
+            <div class="traffic yellow"></div>
+            <div class="traffic green"></div>
+            <div class="win-title">Velocity</div>
+          </div>
+          <div class="win-body">
+            <div class="editor-eyebrow">Send instantly · Local network</div>
+            <div class="editor-title">Move <span class="accent">100 GB</span> of footage<br>in the time it takes<br>to make tea.</div>
+
+            <div class="grid">
+              <div class="person-card active">
+                <div>
+                  <div class="person-avatar" style="background:linear-gradient(135deg,#ec4899,#f43f5e)">PD</div>
+                  <div class="person-name">Priya Desai</div>
+                  <div class="person-role">Director · MacBook Pro</div>
+                </div>
+                <div class="person-dot"></div>
+              </div>
+              <div class="person-card">
+                <div>
+                  <div class="person-avatar" style="background:linear-gradient(135deg,#10b981,#059669)">KS</div>
+                  <div class="person-name">Karan Shah</div>
+                  <div class="person-role">DOP · iMac</div>
+                </div>
+                <div class="person-dot"></div>
+              </div>
+              <div class="person-card">
+                <div>
+                  <div class="person-avatar" style="background:linear-gradient(135deg,#f59e0b,#d97706)">AS</div>
+                  <div class="person-name">Ananya Sengupta</div>
+                  <div class="person-role">Editor · MacBook Air</div>
+                </div>
+                <div class="person-dot"></div>
+              </div>
+              <div class="person-card">
+                <div>
+                  <div class="person-avatar" style="background:linear-gradient(135deg,#6366f1,#4f46e5)">RM</div>
+                  <div class="person-name">Rohan Mehta</div>
+                  <div class="person-role">Colourist · iPhone 17</div>
+                </div>
+                <div class="person-dot"></div>
+              </div>
+              <div class="person-card">
+                <div>
+                  <div class="person-avatar" style="background:linear-gradient(135deg,#06b6d4,#0891b2)">MK</div>
+                  <div class="person-name">Maya Kapoor</div>
+                  <div class="person-role">Producer · Mac Studio</div>
+                </div>
+                <div class="person-dot" style="background:#f59e0b"></div>
+              </div>
+              <div class="person-card">
+                <div>
+                  <div class="person-avatar" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed)">VS</div>
+                  <div class="person-name">Vikram Singh</div>
+                  <div class="person-role">VFX · iPad Pro</div>
+                </div>
+                <div class="person-dot" style="background:#f59e0b"></div>
+              </div>
+            </div>
+
+            <div class="editor-footer">
+              <div class="editor-footer-left">Six teammates nearby — pick one, drag a file.</div>
+              <div class="editor-drop-pill">⚡ Drop files here</div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-caption">Home</div>
+      </div>
+
+      <!-- D3 — TRANSFER -->
+      <div class="d3-transfer">
+        <div class="win">
+          <div class="win-chrome">
+            <div class="traffic red"></div>
+            <div class="traffic yellow"></div>
+            <div class="traffic green"></div>
+            <div class="win-title">Velocity</div>
+          </div>
+          <div class="win-body">
+            <div class="trans-sub">— Now sending to Priya Desai —</div>
+            <div class="trans-filename-large">Mumbai_Studio_BTS_Day2.mp4</div>
+
+            <div class="mega-num">287</div>
+            <div class="mega-unit">megabytes per second</div>
+
+            <svg class="wave-streams" viewBox="0 0 400 60" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="wg1" x1="0" x2="1">
+                  <stop offset="0%" stop-color="#3366FF" stop-opacity="0.1"/>
+                  <stop offset="50%" stop-color="#6b94ff" stop-opacity="0.9"/>
+                  <stop offset="100%" stop-color="#3366FF" stop-opacity="0.1"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,30 Q50,10 100,30 T200,30 T300,30 T400,30" stroke="url(#wg1)" stroke-width="1.5" fill="none" opacity="0.9"/>
+              <path d="M0,30 Q50,50 100,30 T200,30 T300,30 T400,30" stroke="url(#wg1)" stroke-width="1.5" fill="none" opacity="0.7"/>
+              <path d="M0,30 Q50,20 100,30 T200,30 T300,30 T400,30" stroke="url(#wg1)" stroke-width="1.5" fill="none" opacity="0.5"/>
+              <path d="M0,30 Q50,40 100,30 T200,30 T300,30 T400,30" stroke="url(#wg1)" stroke-width="1.5" fill="none" opacity="0.3"/>
+            </svg>
+
+            <div class="editorial-meta">
+              <div class="editorial-meta-item">elapsed<span class="editorial-meta-num">1m 52s</span></div>
+              <div class="editorial-meta-item">remaining<span class="editorial-meta-num">2m 41s</span></div>
+              <div class="editorial-meta-item">streams<span class="editorial-meta-num">4</span></div>
+              <div class="editorial-meta-item">size<span class="editorial-meta-num">47.2 GB</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-caption">Transfer · in progress</div>
+      </div>
+
+      <!-- D3 — RECEIVE -->
+      <div class="d3-receive">
+        <div class="win">
+          <div class="win-chrome">
+            <div class="traffic red"></div>
+            <div class="traffic yellow"></div>
+            <div class="traffic green"></div>
+            <div class="win-title">Velocity</div>
+          </div>
+          <div class="win-body">
+            <div class="receive-hero">
+              <div class="receive-bolt-wrap">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <defs>
+                    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#9bb5ff" stop-opacity="0.9"/>
+                      <stop offset="100%" stop-color="#3366FF" stop-opacity="0.7"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M13 2L4 14h7v8l9-12h-7V2z" fill="url(#bg)" stroke="rgba(255,255,255,0.3)" stroke-width="0.3"/>
+                </svg>
+              </div>
+              <h2 class="receive-word"><span class="accent">Velocity</span></h2>
+              <div class="receive-caption">Visible to <b>akshay's macbook pro</b></div>
+              <div class="receive-caption" style="margin-top:32px; font-size:11px; letter-spacing:0.16em; opacity:0.5">Drop files into any Velocity window on your network</div>
+            </div>
+          </div>
+        </div>
+        <div class="screen-caption">Receive · idle</div>
+      </div>
+
+    </div>
+  </section>
+
+  <div style="margin-top:80px; text-align:center; color:#5b5e66; font-size:14px;">
+    All three are real HTML/CSS — pick one and we build it in Flutter as the actual app skin.
+  </div>
+
+</div>
+
+</body>
+</html>

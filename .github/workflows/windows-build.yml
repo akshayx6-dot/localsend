@@ -1,0 +1,78 @@
+name: Windows Build (Velocity)
+
+# Builds the Windows desktop app on a Windows CI runner and uploads a ready-to-run
+# zip as a workflow artifact. macOS cannot cross-compile Windows, so this is the
+# supported way to produce a testable Windows build without owning a Windows machine.
+#
+# Trigger it manually from the GitHub "Actions" tab (Run workflow), or it runs
+# automatically on push to main. Download the artifact, unzip on a Windows 10/11
+# x64 box, and run the .exe.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/windows-build.yml"
+
+env:
+  FLUTTER_VERSION: "3.38.10"
+  # rhttp/reqwest pulls in an unstable http3 feature; this cfg is required for the
+  # Rust layer to compile (same constraint as the macOS build chain).
+  RUSTFLAGS: "--cfg reqwest_unstable"
+
+jobs:
+  build_windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Fix long file paths
+        run: git config --system core.longpaths true
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: "stable"
+
+      # Rust toolchain — cargokit drives the build of the embedded Rust libs.
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Dependencies (app)
+        working-directory: app
+        run: flutter pub get
+
+      - name: Dependencies (cargokit build_tool)
+        working-directory: app/rust_builder/cargokit/build_tool
+        run: flutter pub get
+
+      - name: Build Windows (release)
+        working-directory: app
+        run: flutter build windows --release
+
+      - name: Create empty settings.json
+        working-directory: app
+        run: echo {} > build/windows/x64/runner/Release/settings.json
+
+      - name: Bundle VC++ runtime DLLs
+        working-directory: app
+        run: |
+          Copy-Item ../scripts/windows/x64/msvcp140.dll build/windows/x64/runner/Release/
+          Copy-Item ../scripts/windows/x64/vcruntime140.dll build/windows/x64/runner/Release/
+          Copy-Item ../scripts/windows/x64/vcruntime140_1.dll build/windows/x64/runner/Release/
+
+      - name: Zip compiled files
+        working-directory: app
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath Velocity-windows-x64.zip
+
+      - name: Upload Windows build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: velocity-windows-x64
+          path: app/Velocity-windows-x64.zip
+          if-no-files-found: error
