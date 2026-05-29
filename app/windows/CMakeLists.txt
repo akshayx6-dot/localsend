@@ -56,6 +56,14 @@ add_subdirectory("runner")
 # them to the application.
 include(flutter/generated_plugins.cmake)
 
+# Fix: the `gal` plugin uses C++/WinRT but does not link the WinRT umbrella
+# import library on recent Windows SDK / VS toolchains, producing LNK2019
+# "unresolved external symbol WINRT_IMPL_Ro*" at link time. Link WindowsApp.lib
+# explicitly. The guard keeps this harmless if gal is absent or already links it.
+if(TARGET gal_plugin)
+  target_link_libraries(gal_plugin PRIVATE windowsapp)
+endif()
+
 
 # === Installation ===
 # Support files are copied into place next to the executable, so that it can
